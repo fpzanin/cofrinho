@@ -11,6 +11,13 @@
   .header{text-align:center;margin-bottom:1.5rem;padding-top:1rem}
   .header h1{font-size:24px;font-weight:600;margin-bottom:4px}
   .header p{font-size:14px;color:#5f5e5a}
+  .sync-bar{display:flex;align-items:center;justify-content:center;gap:7px;font-size:12px;margin-bottom:1rem;padding:6px 14px;border-radius:99px;background:#EAF3DE;color:#27500A;border:0.5px solid #97C459;width:fit-content;margin-left:auto;margin-right:auto;transition:all 0.3s}
+  .sync-bar.connecting{background:#FAEEDA;color:#633806;border-color:#EF9F27}
+  .sync-bar.error{background:#FCEBEB;color:#501313;border-color:#F09595}
+  .sync-dot{width:8px;height:8px;border-radius:50%;background:#1D9E75;flex-shrink:0}
+  .sync-bar.connecting .sync-dot{background:#EF9F27;animation:pulse 1s infinite}
+  .sync-bar.error .sync-dot{background:#E24B4A}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.25rem}
   .stat{background:#fff;border-radius:10px;border:0.5px solid #d3d1c7;padding:14px;text-align:center}
   .stat-label{font-size:12px;color:#888780;margin-bottom:4px}
@@ -44,7 +51,7 @@
   .badge-eli{background:#FAEEDA;color:#633806}
   .badge-ok{background:#EAF3DE;color:#27500A}
   .badge-pending{background:#f1efe8;color:#888780}
-  .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;z-index:100;display:none}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;z-index:100}
   .modal{background:#fff;border-radius:14px;border:0.5px solid #d3d1c7;padding:1.5rem;width:340px;max-width:92vw;box-shadow:0 8px 32px rgba(0,0,0,0.12)}
   .modal h3{font-size:17px;font-weight:600;margin-bottom:10px}
   .modal-info{font-size:13px;color:#5f5e5a;margin-bottom:4px;line-height:1.7}
@@ -52,6 +59,7 @@
   .modal-btns{display:flex;flex-direction:column;gap:7px}
   .btn{padding:10px 16px;border-radius:8px;border:0.5px solid #b4b2a9;font-size:13px;font-weight:500;cursor:pointer;background:#fff;color:#1a1a18;font-family:inherit;transition:all 0.15s;width:100%}
   .btn:hover{background:#f1efe8}
+  .btn:disabled{opacity:0.5;cursor:not-allowed}
   .btn-green{background:#EAF3DE;border-color:#97C459;color:#27500A}
   .btn-green:hover{background:#C0DD97}
   .btn-blue{background:#E6F1FB;border-color:#85B7EB;color:#0C447C}
@@ -79,7 +87,12 @@
     <h1>🐷 Cofrinho R$20.000</h1>
     <p>Deposite a cada 2 dias e pinte o valor — meta: 12 meses!</p>
   </div>
- 
+
+  <div class="sync-bar connecting" id="sync-bar">
+    <div class="sync-dot"></div>
+    <span id="sync-text">Conectando...</span>
+  </div>
+
   <div class="stats">
     <div class="stat">
       <div class="stat-label">Total depositado</div>
@@ -94,18 +107,18 @@
       <div class="stat-value" id="stat-remaining">R$20.100</div>
     </div>
   </div>
- 
+
   <div class="progress-wrap">
     <div style="font-size:13px;font-weight:600;color:#1a1a18" id="progress-label">0% concluído</div>
     <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-bar" style="width:0%"></div></div>
     <div class="progress-labels"><span>R$0</span><span>R$10.050</span><span>R$20.100</span></div>
   </div>
- 
+
   <div class="tabs">
     <button class="tab active" onclick="showTab('grid')">Grade de valores</button>
     <button class="tab" onclick="showTab('schedule')">Calendário</button>
   </div>
- 
+
   <div id="tab-grid">
     <div class="grid-section">
       <div class="grid-title">Clique em um valor para registrar o depósito</div>
@@ -113,12 +126,12 @@
       <div class="legend">
         <div class="legend-item"><div class="legend-dot" style="background:#E6F1FB;border:0.5px solid #85B7EB"></div>Fabio</div>
         <div class="legend-item"><div class="legend-dot" style="background:#FAEEDA;border:0.5px solid #EF9F27"></div>Elisangela</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#EAF3DE;border:0.5px solid #97C459"></div>Ambos / Qualquer</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#EAF3DE;border:0.5px solid #97C459"></div>Qualquer um</div>
         <div class="legend-item"><div class="legend-dot" style="background:#f1efe8;border:0.5px solid #d3d1c7"></div>Pendente</div>
       </div>
     </div>
   </div>
- 
+
   <div id="tab-schedule" style="display:none">
     <div class="schedule">
       <div class="schedule-header">
@@ -128,7 +141,7 @@
     </div>
   </div>
 </div>
- 
+
 <div class="overlay" id="overlay">
   <div class="modal">
     <h3 id="modal-title">Depósito</h3>
@@ -137,69 +150,89 @@
     <div class="modal-btns" id="modal-btns"></div>
   </div>
 </div>
- 
+
 <div class="toast" id="toast"></div>
- 
+
+<!-- Firebase SDK (compat — funciona diretamente no navegador sem bundler) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
 <script>
-const GOAL = 20100;
- 
-// Gera o calendário de depósitos a partir de 01/04/2026
-const schedule = [];
-const participants = ['Fabio','Elisangela'];
-const startDate = new Date(2026, 3, 1); // 1º de abril de 2026
-let pIdx = 0;
-let depIdx = 1;
- 
-for (let i = 0; depIdx <= 200; i++) {
+// ── Firebase ─────────────────────────────────────────────────────
+firebase.initializeApp({
+  apiKey: "AIzaSyAEvvsc-jpAjPlqy5rAhOj_kxOnMhGlbW4",
+  authDomain: "cofrinho-37d6c.firebaseapp.com",
+  projectId: "cofrinho-37d6c",
+  storageBucket: "cofrinho-37d6c.firebasestorage.app",
+  messagingSenderId: "831188086173",
+  appId: "1:831188086173:web:66e9d741dc291d08ec1374"
+});
+const db     = firebase.firestore();
+const docRef = db.collection('cofrinhos').doc('principal');
+
+// ── Calendário ───────────────────────────────────────────────────
+const GOAL        = 20100;
+const participants = ['Fabio', 'Elisangela'];
+const schedule    = [];
+const startDate   = new Date(2026, 3, 1); // 01/04/2026
+
+for (let i = 0, v = 1; v <= 200; i++, v++) {
   const d = new Date(startDate);
   d.setDate(startDate.getDate() + i * 2);
-  schedule.push({
-    date: d,
-    person: participants[pIdx % 2],
-    value: depIdx
-  });
-  pIdx++;
-  depIdx++;
+  schedule.push({ date: d, person: participants[i % 2], value: v });
 }
- 
-// Conjuntos de quem é responsável por qual valor
+
 const fabioVals = new Set(schedule.filter(s => s.person === 'Fabio').map(s => s.value));
 const eliVals   = new Set(schedule.filter(s => s.person === 'Elisangela').map(s => s.value));
- 
-// Carrega dados do localStorage
+
+// ── Estado ───────────────────────────────────────────────────────
 let paid = {};
-try {
-  const saved = localStorage.getItem('cofrinho-paid-v2');
-  if (saved) paid = JSON.parse(saved);
-} catch(e) {}
- 
-function save() {
-  try { localStorage.setItem('cofrinho-paid-v2', JSON.stringify(paid)); } catch(e) {}
+
+// ── Status de sincronização ──────────────────────────────────────
+function setSyncStatus(status, text) {
+  const bar = document.getElementById('sync-bar');
+  bar.className = 'sync-bar' + (status !== 'ok' ? ' ' + status : '');
+  document.getElementById('sync-text').textContent = text;
 }
- 
-function paidBy(v) { return paid[v] || null; }
- 
-function totalPaid() {
-  return Object.keys(paid).reduce((s, k) => s + parseInt(k), 0);
+
+// ── Listener em tempo real ───────────────────────────────────────
+docRef.onSnapshot(snap => {
+  paid = snap.exists ? (snap.data().paid || {}) : {};
+  setSyncStatus('ok', 'Sincronizado em tempo real ✓');
+  render();
+}, err => {
+  setSyncStatus('error', 'Erro de conexão — tentando reconectar');
+  console.error(err);
+});
+
+// ── Salvar no Firestore ──────────────────────────────────────────
+async function save() {
+  try {
+    await docRef.set({ paid }, { merge: true });
+  } catch (e) {
+    showToast('Erro ao salvar. Verifique a conexão.');
+    console.error(e);
+  }
 }
- 
+
+// ── Render ───────────────────────────────────────────────────────
 function render() {
   renderGrid();
   renderStats();
   renderSchedule();
 }
- 
+
 function renderStats() {
-  const total = totalPaid();
+  const total = Object.keys(paid).reduce((s, k) => s + parseInt(k), 0);
   const count = Object.keys(paid).length;
-  const pct = Math.min(100, (total / GOAL * 100)).toFixed(1);
-  document.getElementById('stat-total').textContent = 'R$' + total.toLocaleString('pt-BR');
-  document.getElementById('stat-count').textContent = count + ' / 200';
+  const pct   = Math.min(100, (total / GOAL * 100)).toFixed(1);
+  document.getElementById('stat-total').textContent     = 'R$' + total.toLocaleString('pt-BR');
+  document.getElementById('stat-count').textContent     = count + ' / 200';
   document.getElementById('stat-remaining').textContent = 'R$' + Math.max(0, GOAL - total).toLocaleString('pt-BR');
-  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-bar').style.width   = pct + '%';
   document.getElementById('progress-label').textContent = pct + '% concluído';
 }
- 
+
 function renderGrid() {
   const g = document.getElementById('value-grid');
   g.innerHTML = '';
@@ -207,21 +240,21 @@ function renderGrid() {
     const cell = document.createElement('div');
     cell.className = 'cell';
     cell.textContent = v;
-    const p = paidBy(v);
-    if (p === 'Fabio') cell.classList.add('paid-fabio');
+    const p = paid[v];
+    if      (p === 'Fabio')      cell.classList.add('paid-fabio');
     else if (p === 'Elisangela') cell.classList.add('paid-eli');
-    else if (p === 'any') cell.classList.add('paid-any');
+    else if (p === 'any')        cell.classList.add('paid-any');
     cell.onclick = () => openModal(v);
     g.appendChild(cell);
   }
 }
- 
+
 function fmtDate(d) {
   return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' });
 }
- 
+
 function renderSchedule() {
-  const list = document.getElementById('schedule-list');
+  const list  = document.getElementById('schedule-list');
   list.innerHTML = '';
   const today = new Date(); today.setHours(0, 0, 0, 0);
   schedule.forEach(s => {
@@ -229,9 +262,9 @@ function renderSchedule() {
     row.className = 'schedule-row';
     const sd = new Date(s.date); sd.setHours(0, 0, 0, 0);
     if (sd.getTime() === today.getTime()) row.classList.add('today');
-    const p = paidBy(s.value);
+    const p          = paid[s.value];
     const personBadge = s.person === 'Fabio' ? 'badge-fabio' : 'badge-eli';
-    const statusHtml = p
+    const statusHtml  = p
       ? '<span class="badge badge-ok">✓ Pago</span>'
       : '<span class="badge badge-pending">Pendente</span>';
     row.innerHTML = `<span style="font-size:12px">${fmtDate(s.date)}</span><span class="badge ${personBadge}">${s.person}</span><span style="font-weight:600">R$${s.value}</span>${statusHtml}`;
@@ -239,38 +272,39 @@ function renderSchedule() {
     list.appendChild(row);
   });
 }
- 
-let currentVal = null;
+
+// ── Modal ────────────────────────────────────────────────────────
 function openModal(val) {
-  currentVal = val;
   const inFabio = fabioVals.has(val);
-  const inEli = eliVals.has(val);
-  const person = inFabio ? 'Fabio' : inEli ? 'Elisangela' : 'Qualquer um';
-  const p = paidBy(val);
-  document.getElementById('modal-title').textContent = 'Depósito — R$' + val;
+  const person  = inFabio ? 'Fabio' : 'Elisangela';
+  const p       = paid[val];
+
+  document.getElementById('modal-title').textContent  = 'Depósito — R$' + val;
   document.getElementById('modal-amount').textContent = 'R$' + val;
+
   let info = 'Responsável: <strong>' + person + '</strong>';
-  if (p) info += '<br>Pago por: <strong>' + (p === 'Fabio' ? 'Fabio' : p === 'Elisangela' ? 'Elisangela' : 'Qualquer um') + '</strong>';
+  if (p) info += '<br>Pago por: <strong>' + (p === 'any' ? 'Qualquer um' : p) + '</strong>';
   document.getElementById('modal-info').innerHTML = info;
+
   const btns = document.getElementById('modal-btns');
   btns.innerHTML = '';
+
   if (!p) {
     if (inFabio) {
-      addBtn(btns, '💙 Fabio pagou', 'btn-blue', () => markPaid(val, 'Fabio'));
-      addBtn(btns, '🟠 Elisangela pagou (adiantou)', 'btn-amber', () => markPaid(val, 'Elisangela'));
-    } else if (inEli) {
-      addBtn(btns, '🟠 Elisangela pagou', 'btn-amber', () => markPaid(val, 'Elisangela'));
-      addBtn(btns, '💙 Fabio pagou (adiantou)', 'btn-blue', () => markPaid(val, 'Fabio'));
+      addBtn(btns, '💙 Fabio pagou',                    'btn-blue',  () => markPaid(val, 'Fabio'));
+      addBtn(btns, '🟠 Elisangela pagou (adiantou)',    'btn-amber', () => markPaid(val, 'Elisangela'));
     } else {
-      addBtn(btns, '✅ Marcar como pago', 'btn-green', () => markPaid(val, 'any'));
+      addBtn(btns, '🟠 Elisangela pagou',               'btn-amber', () => markPaid(val, 'Elisangela'));
+      addBtn(btns, '💙 Fabio pagou (adiantou)',         'btn-blue',  () => markPaid(val, 'Fabio'));
     }
   } else {
     addBtn(btns, '↩ Desfazer pagamento', 'btn-red', () => unmarkPaid(val));
   }
   addBtn(btns, 'Fechar', 'btn-gray', closeModal);
+
   document.getElementById('overlay').style.display = 'flex';
 }
- 
+
 function addBtn(container, text, cls, fn) {
   const b = document.createElement('button');
   b.className = 'btn ' + cls;
@@ -278,50 +312,51 @@ function addBtn(container, text, cls, fn) {
   b.onclick = fn;
   container.appendChild(b);
 }
- 
+
 function closeModal() {
   document.getElementById('overlay').style.display = 'none';
 }
- 
-function markPaid(val, who) {
+
+function disableModalBtns() {
+  document.querySelectorAll('#modal-btns .btn').forEach(b => b.disabled = true);
+}
+
+async function markPaid(val, who) {
+  disableModalBtns();
   paid[val] = who;
-  save();
+  await save();
   closeModal();
-  render();
-  showToast('R$' + val + ' marcado como pago!');
+  showToast('R$' + val + ' marcado como pago! 💰');
   if (Object.keys(paid).length === 200) {
-    setTimeout(() => showToast('🎉 META ATINGIDA! Parabéns a vocês dois!'), 500);
+    setTimeout(() => showToast('🎉 META ATINGIDA! Parabéns Fabio e Elisangela!'), 900);
   }
 }
- 
-function unmarkPaid(val) {
+
+async function unmarkPaid(val) {
+  disableModalBtns();
   delete paid[val];
-  save();
+  await save();
   closeModal();
-  render();
   showToast('R$' + val + ' desmarcado.');
 }
- 
+
+// ── Utilitários ──────────────────────────────────────────────────
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2500);
+  setTimeout(() => t.classList.remove('show'), 2800);
 }
- 
+
 function showTab(t) {
-  document.getElementById('tab-grid').style.display = t === 'grid' ? 'block' : 'none';
+  document.getElementById('tab-grid').style.display     = t === 'grid'     ? 'block' : 'none';
   document.getElementById('tab-schedule').style.display = t === 'schedule' ? 'block' : 'none';
   document.querySelectorAll('.tab').forEach((el, i) => {
     el.classList.toggle('active', (i === 0 && t === 'grid') || (i === 1 && t === 'schedule'));
   });
 }
- 
-document.getElementById('overlay').onclick = function(e) {
-  if (e.target === this) closeModal();
-};
- 
-render();
+
+document.getElementById('overlay').onclick = e => { if (e.target === document.getElementById('overlay')) closeModal(); };
 </script>
 </body>
 </html>
