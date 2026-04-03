@@ -1,69 +1,85 @@
-
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐷 Cofrinho R$20.000</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--font-sans)}
-.app{padding:1rem 0;max-width:760px;margin:0 auto}
-.header{text-align:center;margin-bottom:1.5rem}
-.header h1{font-size:22px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
-.header p{font-size:14px;color:var(--color-text-secondary)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.25rem}
-.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;text-align:center}
-.stat-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
-.stat-value{font-size:20px;font-weight:500;color:var(--color-text-primary)}
-.stat-value.green{color:#1D9E75}
-.progress-wrap{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 16px;margin-bottom:1.25rem}
-.progress-bar-bg{height:12px;background:var(--color-background-primary);border-radius:99px;overflow:hidden;margin:8px 0 4px}
-.progress-bar-fill{height:100%;background:#1D9E75;border-radius:99px;transition:width 0.4s}
-.progress-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-secondary)}
-.tabs{display:flex;gap:8px;margin-bottom:1rem}
-.tab{flex:1;padding:8px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary);transition:all 0.15s;font-family:var(--font-sans)}
-.tab.active{background:var(--color-background-secondary);color:var(--color-text-primary);font-weight:500;border-color:var(--color-border-primary)}
-.grid-section{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px;margin-bottom:1rem}
-.grid-title{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
-.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
-.cell{aspect-ratio:1;border-radius:4px;border:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;cursor:pointer;transition:all 0.15s;color:var(--color-text-secondary);background:var(--color-background-primary);user-select:none}
-.cell:hover{border-color:var(--color-border-primary);background:var(--color-background-secondary)}
-.cell.paid-fabio{background:#E6F1FB;border-color:#85B7EB;color:#0C447C}
-.cell.paid-eli{background:#FAEEDA;border-color:#EF9F27;color:#633806}
-.cell.paid-both{background:#EAF3DE;border-color:#97C459;color:#27500A}
-.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
-.legend-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--color-text-secondary)}
-.legend-dot{width:12px;height:12px;border-radius:2px}
-.schedule{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;margin-bottom:1rem}
-.schedule-header{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;padding:8px 12px;background:var(--color-background-secondary);font-size:12px;font-weight:500;color:var(--color-text-secondary)}
-.schedule-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;padding:8px 12px;border-top:0.5px solid var(--color-border-tertiary);font-size:13px;align-items:center;cursor:pointer;transition:background 0.1s}
-.schedule-row:hover{background:var(--color-background-secondary)}
-.schedule-row.today{background:#E1F5EE}
-.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:500}
-.badge-fabio{background:#E6F1FB;color:#0C447C}
-.badge-eli{background:#FAEEDA;color:#633806}
-.badge-ok{background:#EAF3DE;color:#27500A}
-.badge-pending{background:var(--color-background-secondary);color:var(--color-text-secondary)}
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;z-index:100;display:none}
-.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-secondary);padding:1.25rem;width:320px;max-width:90vw}
-.modal h3{font-size:16px;font-weight:500;margin-bottom:12px;color:var(--color-text-primary)}
-.modal-info{font-size:13px;color:var(--color-text-secondary);margin-bottom:12px;line-height:1.6}
-.modal-btns{display:flex;gap:8px;margin-top:14px}
-.btn{padding:8px 16px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);font-size:13px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans);flex:1;transition:all 0.15s}
-.btn:hover{background:var(--color-background-secondary)}
-.btn-green{background:#EAF3DE;border-color:#97C459;color:#27500A}
-.btn-green:hover{background:#C0DD97}
-.btn-blue{background:#E6F1FB;border-color:#85B7EB;color:#0C447C}
-.btn-blue:hover{background:#B5D4F4}
-.btn-amber{background:#FAEEDA;border-color:#EF9F27;color:#633806}
-.btn-amber:hover{background:#FAC775}
-.btn-red{background:#FCEBEB;border-color:#F09595;color:#501313}
-.btn-red:hover{background:#F7C1C1}
-.confetti{position:fixed;pointer-events:none;z-index:200;inset:0}
-.amount-big{font-size:28px;font-weight:500;color:#1D9E75;text-align:center;margin:10px 0}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f4f0;color:#1a1a18;min-height:100vh;padding:1rem}
+  .app{max-width:760px;margin:0 auto}
+  .header{text-align:center;margin-bottom:1.5rem;padding-top:1rem}
+  .header h1{font-size:24px;font-weight:600;margin-bottom:4px}
+  .header p{font-size:14px;color:#5f5e5a}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.25rem}
+  .stat{background:#fff;border-radius:10px;border:0.5px solid #d3d1c7;padding:14px;text-align:center}
+  .stat-label{font-size:12px;color:#888780;margin-bottom:4px}
+  .stat-value{font-size:20px;font-weight:600;color:#1a1a18}
+  .stat-value.green{color:#1D9E75}
+  .progress-wrap{background:#fff;border-radius:10px;border:0.5px solid #d3d1c7;padding:14px 18px;margin-bottom:1.25rem}
+  .progress-bar-bg{height:12px;background:#f1efe8;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+  .progress-bar-fill{height:100%;background:#1D9E75;border-radius:99px;transition:width 0.4s}
+  .progress-labels{display:flex;justify-content:space-between;font-size:12px;color:#888780}
+  .tabs{display:flex;gap:8px;margin-bottom:1rem}
+  .tab{flex:1;padding:9px;border:0.5px solid #b4b2a9;border-radius:8px;font-size:13px;cursor:pointer;background:#fff;color:#888780;transition:all 0.15s;font-family:inherit;font-weight:500}
+  .tab.active{background:#f1efe8;color:#1a1a18;border-color:#888780}
+  .grid-section{background:#fff;border:0.5px solid #d3d1c7;border-radius:12px;padding:14px;margin-bottom:1rem}
+  .grid-title{font-size:13px;font-weight:500;color:#888780;margin-bottom:12px}
+  .grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+  .cell{aspect-ratio:1;border-radius:4px;border:0.5px solid #d3d1c7;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;cursor:pointer;transition:all 0.15s;color:#888780;background:#fff;user-select:none}
+  .cell:hover{border-color:#888780;background:#f1efe8}
+  .cell.paid-fabio{background:#E6F1FB;border-color:#85B7EB;color:#0C447C}
+  .cell.paid-eli{background:#FAEEDA;border-color:#EF9F27;color:#633806}
+  .cell.paid-any{background:#EAF3DE;border-color:#97C459;color:#27500A}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+  .legend-item{display:flex;align-items:center;gap:5px;font-size:12px;color:#5f5e5a}
+  .legend-dot{width:13px;height:13px;border-radius:3px}
+  .schedule{background:#fff;border:0.5px solid #d3d1c7;border-radius:12px;overflow:hidden;margin-bottom:1rem;max-height:480px;overflow-y:auto}
+  .schedule-header{display:grid;grid-template-columns:1fr 1fr 80px 90px;padding:9px 14px;background:#f1efe8;font-size:12px;font-weight:600;color:#5f5e5a;position:sticky;top:0}
+  .schedule-row{display:grid;grid-template-columns:1fr 1fr 80px 90px;padding:9px 14px;border-top:0.5px solid #f1efe8;font-size:13px;align-items:center;cursor:pointer;transition:background 0.1s}
+  .schedule-row:hover{background:#f8f7f4}
+  .schedule-row.today{background:#e1f5ee}
+  .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600}
+  .badge-fabio{background:#E6F1FB;color:#0C447C}
+  .badge-eli{background:#FAEEDA;color:#633806}
+  .badge-ok{background:#EAF3DE;color:#27500A}
+  .badge-pending{background:#f1efe8;color:#888780}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;z-index:100;display:none}
+  .modal{background:#fff;border-radius:14px;border:0.5px solid #d3d1c7;padding:1.5rem;width:340px;max-width:92vw;box-shadow:0 8px 32px rgba(0,0,0,0.12)}
+  .modal h3{font-size:17px;font-weight:600;margin-bottom:10px}
+  .modal-info{font-size:13px;color:#5f5e5a;margin-bottom:4px;line-height:1.7}
+  .amount-big{font-size:30px;font-weight:700;color:#1D9E75;text-align:center;margin:10px 0 14px}
+  .modal-btns{display:flex;flex-direction:column;gap:7px}
+  .btn{padding:10px 16px;border-radius:8px;border:0.5px solid #b4b2a9;font-size:13px;font-weight:500;cursor:pointer;background:#fff;color:#1a1a18;font-family:inherit;transition:all 0.15s;width:100%}
+  .btn:hover{background:#f1efe8}
+  .btn-green{background:#EAF3DE;border-color:#97C459;color:#27500A}
+  .btn-green:hover{background:#C0DD97}
+  .btn-blue{background:#E6F1FB;border-color:#85B7EB;color:#0C447C}
+  .btn-blue:hover{background:#B5D4F4}
+  .btn-amber{background:#FAEEDA;border-color:#EF9F27;color:#633806}
+  .btn-amber:hover{background:#FAC775}
+  .btn-red{background:#FCEBEB;border-color:#F09595;color:#501313}
+  .btn-red:hover{background:#F7C1C1}
+  .btn-gray{background:#f1efe8;border-color:#b4b2a9;color:#5f5e5a}
+  .btn-gray:hover{background:#d3d1c7}
+  .toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:#2c2c2a;color:#fff;padding:10px 20px;border-radius:99px;font-size:13px;font-weight:500;opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:200;white-space:nowrap}
+  .toast.show{opacity:1}
+  @media(max-width:500px){
+    .stats{grid-template-columns:1fr 1fr}
+    .stat:last-child{grid-column:span 2}
+    .grid{gap:3px}
+    .cell{font-size:9px}
+    .schedule-header,.schedule-row{grid-template-columns:1fr 1fr 60px 70px;font-size:12px}
+  }
 </style>
-
+</head>
+<body>
 <div class="app">
   <div class="header">
     <h1>🐷 Cofrinho R$20.000</h1>
-    <p>Deposite a cada 2 dias e pinte o valor. Meta: 12 meses!</p>
+    <p>Deposite a cada 2 dias e pinte o valor — meta: 12 meses!</p>
   </div>
-
+ 
   <div class="stats">
     <div class="stat">
       <div class="stat-label">Total depositado</div>
@@ -78,33 +94,31 @@ body{font-family:var(--font-sans)}
       <div class="stat-value" id="stat-remaining">R$20.100</div>
     </div>
   </div>
-
+ 
   <div class="progress-wrap">
-    <div style="font-size:13px;font-weight:500;color:var(--color-text-primary)" id="progress-label">0% concluído</div>
+    <div style="font-size:13px;font-weight:600;color:#1a1a18" id="progress-label">0% concluído</div>
     <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-bar" style="width:0%"></div></div>
     <div class="progress-labels"><span>R$0</span><span>R$10.050</span><span>R$20.100</span></div>
   </div>
-
+ 
   <div class="tabs">
     <button class="tab active" onclick="showTab('grid')">Grade de valores</button>
-    <button class="tab" onclick="showTab('schedule')">Calendário de depósitos</button>
+    <button class="tab" onclick="showTab('schedule')">Calendário</button>
   </div>
-
+ 
   <div id="tab-grid">
     <div class="grid-section">
-      <div class="grid-title">
-        <span>Valores de R$1 a R$200 — clique para marcar como depositado</span>
-      </div>
+      <div class="grid-title">Clique em um valor para registrar o depósito</div>
       <div class="grid" id="value-grid"></div>
       <div class="legend">
         <div class="legend-item"><div class="legend-dot" style="background:#E6F1FB;border:0.5px solid #85B7EB"></div>Fabio</div>
         <div class="legend-item"><div class="legend-dot" style="background:#FAEEDA;border:0.5px solid #EF9F27"></div>Elisangela</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#EAF3DE;border:0.5px solid #97C459"></div>Qualquer um</div>
-        <div class="legend-item"><div class="legend-dot" style="background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary)"></div>Pendente</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#EAF3DE;border:0.5px solid #97C459"></div>Ambos / Qualquer</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f1efe8;border:0.5px solid #d3d1c7"></div>Pendente</div>
       </div>
     </div>
   </div>
-
+ 
   <div id="tab-schedule" style="display:none">
     <div class="schedule">
       <div class="schedule-header">
@@ -114,8 +128,8 @@ body{font-family:var(--font-sans)}
     </div>
   </div>
 </div>
-
-<div class="modal-bg" id="modal-bg">
+ 
+<div class="overlay" id="overlay">
   <div class="modal">
     <h3 id="modal-title">Depósito</h3>
     <div class="modal-info" id="modal-info"></div>
@@ -123,194 +137,191 @@ body{font-family:var(--font-sans)}
     <div class="modal-btns" id="modal-btns"></div>
   </div>
 </div>
-
+ 
+<div class="toast" id="toast"></div>
+ 
 <script>
 const GOAL = 20100;
-const PARTICIPANTS = ['Fabio','elisangela'];
-
+ 
+// Gera o calendário de depósitos a partir de 01/04/2026
 const schedule = [];
-{
-  const start = new Date(2026,3,1);
-  let p = 0;
-  let valueIdx = 1;
-  for(let i=0;i<365*2;i++){
-    const d = new Date(start);
-    d.offsetDate = i;
-    d.setDate(start.getDate()+i);
-    if(d.getFullYear()>2027||(d.getFullYear()===2027&&d.getMonth()>2)) break;
-    const assigned = PARTICIPANTS[p%2];
-    schedule.push({date:new Date(d),person:assigned,depositIdx:valueIdx,done:false,paidBy:null});
-    valueIdx++;
-    p++;
-    i++;
-    if(i<365*2){
-      const d2=new Date(start);d2.setDate(start.getDate()+i);
-      if(d2.getFullYear()>2027||(d2.getFullYear()===2027&&d2.getMonth()>2)) break;
-    }
-  }
+const participants = ['Fabio','Elisangela'];
+const startDate = new Date(2026, 3, 1); // 1º de abril de 2026
+let pIdx = 0;
+let depIdx = 1;
+ 
+for (let i = 0; depIdx <= 200; i++) {
+  const d = new Date(startDate);
+  d.setDate(startDate.getDate() + i * 2);
+  schedule.push({
+    date: d,
+    person: participants[pIdx % 2],
+    value: depIdx
+  });
+  pIdx++;
+  depIdx++;
 }
-
-const depositsMap = {};
+ 
+// Conjuntos de quem é responsável por qual valor
+const fabioVals = new Set(schedule.filter(s => s.person === 'Fabio').map(s => s.value));
+const eliVals   = new Set(schedule.filter(s => s.person === 'Elisangela').map(s => s.value));
+ 
+// Carrega dados do localStorage
 let paid = {};
-
-async function loadData(){
-  try{
-    const r = await window.storage.get('cofrinho-paid');
-    if(r) paid = JSON.parse(r.value);
-  }catch(e){paid={};}
-  render();
+try {
+  const saved = localStorage.getItem('cofrinho-paid-v2');
+  if (saved) paid = JSON.parse(saved);
+} catch(e) {}
+ 
+function save() {
+  try { localStorage.setItem('cofrinho-paid-v2', JSON.stringify(paid)); } catch(e) {}
 }
-
-async function saveData(){
-  try{ await window.storage.set('cofrinho-paid', JSON.stringify(paid)); }catch(e){}
+ 
+function paidBy(v) { return paid[v] || null; }
+ 
+function totalPaid() {
+  return Object.keys(paid).reduce((s, k) => s + parseInt(k), 0);
 }
-
-function getValuesForPerson(person){
-  return schedule.filter(s=>s.person===person).map(s=>s.depositIdx);
-}
-
-function isPaid(val){return !!paid[val];}
-function paidBy(val){return paid[val]||null;}
-
-function totalPaid(){
-  return Object.keys(paid).reduce((sum,k)=>sum+parseInt(k),0);
-}
-
-function render(){
+ 
+function render() {
   renderGrid();
   renderStats();
   renderSchedule();
 }
-
-function renderStats(){
+ 
+function renderStats() {
   const total = totalPaid();
   const count = Object.keys(paid).length;
-  const remaining = GOAL - total;
-  const pct = Math.min(100,(total/GOAL*100)).toFixed(1);
-  document.getElementById('stat-total').textContent='R$'+total.toLocaleString('pt-BR');
-  document.getElementById('stat-count').textContent=count+' / 200';
-  document.getElementById('stat-remaining').textContent='R$'+Math.max(0,remaining).toLocaleString('pt-BR');
-  document.getElementById('progress-bar').style.width=pct+'%';
-  document.getElementById('progress-label').textContent=pct+'% concluído';
+  const pct = Math.min(100, (total / GOAL * 100)).toFixed(1);
+  document.getElementById('stat-total').textContent = 'R$' + total.toLocaleString('pt-BR');
+  document.getElementById('stat-count').textContent = count + ' / 200';
+  document.getElementById('stat-remaining').textContent = 'R$' + Math.max(0, GOAL - total).toLocaleString('pt-BR');
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = pct + '% concluído';
 }
-
-const fabioVals = new Set(schedule.filter(s=>s.person==='Fabio').map(s=>s.depositIdx));
-const eliVals = new Set(schedule.filter(s=>s.person==='elisangela').map(s=>s.depositIdx));
-
-function renderGrid(){
+ 
+function renderGrid() {
   const g = document.getElementById('value-grid');
-  g.innerHTML='';
-  for(let v=1;v<=200;v++){
-    const cell=document.createElement('div');
-    cell.className='cell';
-    cell.textContent=v;
-    const p=paidBy(v);
-    if(p==='Fabio') cell.classList.add('paid-fabio');
-    else if(p==='elisangela') cell.classList.add('paid-eli');
-    else if(p==='any') cell.classList.add('paid-both');
-    cell.onclick=()=>openModal(v);
+  g.innerHTML = '';
+  for (let v = 1; v <= 200; v++) {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.textContent = v;
+    const p = paidBy(v);
+    if (p === 'Fabio') cell.classList.add('paid-fabio');
+    else if (p === 'Elisangela') cell.classList.add('paid-eli');
+    else if (p === 'any') cell.classList.add('paid-any');
+    cell.onclick = () => openModal(v);
     g.appendChild(cell);
   }
 }
-
-function fmtDate(d){
-  return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'});
+ 
+function fmtDate(d) {
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' });
 }
-
-function renderSchedule(){
+ 
+function renderSchedule() {
   const list = document.getElementById('schedule-list');
-  list.innerHTML='';
-  const today = new Date(); today.setHours(0,0,0,0);
-  schedule.forEach((s,i)=>{
-    const row=document.createElement('div');
-    row.className='schedule-row';
-    const sd=new Date(s.date); sd.setHours(0,0,0,0);
-    if(sd.getTime()===today.getTime()) row.classList.add('today');
-    const p=paidBy(s.depositIdx);
-    const personBadge=s.person==='Fabio'?'badge-fabio':'badge-eli';
-    const personName=s.person==='Fabio'?'Fabio':'Elisangela';
-    let statusHtml='<span class="badge badge-pending">Pendente</span>';
-    if(p) statusHtml='<span class="badge badge-ok">✓ Pago</span>';
-    row.innerHTML=`<span style="font-size:12px">${fmtDate(s.date)}</span><span class="badge ${personBadge}">${personName}</span><span style="font-weight:500">R$${s.depositIdx}</span>${statusHtml}`;
-    row.onclick=()=>openModal(s.depositIdx);
+  list.innerHTML = '';
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  schedule.forEach(s => {
+    const row = document.createElement('div');
+    row.className = 'schedule-row';
+    const sd = new Date(s.date); sd.setHours(0, 0, 0, 0);
+    if (sd.getTime() === today.getTime()) row.classList.add('today');
+    const p = paidBy(s.value);
+    const personBadge = s.person === 'Fabio' ? 'badge-fabio' : 'badge-eli';
+    const statusHtml = p
+      ? '<span class="badge badge-ok">✓ Pago</span>'
+      : '<span class="badge badge-pending">Pendente</span>';
+    row.innerHTML = `<span style="font-size:12px">${fmtDate(s.date)}</span><span class="badge ${personBadge}">${s.person}</span><span style="font-weight:600">R$${s.value}</span>${statusHtml}`;
+    row.onclick = () => openModal(s.value);
     list.appendChild(row);
   });
 }
-
-let currentVal=null;
-function openModal(val){
-  currentVal=val;
-  const inFabio=fabioVals.has(val);
-  const inEli=eliVals.has(val);
-  const person=inFabio?'Fabio':inEli?'Elisangela':'Qualquer um';
-  const p=paidBy(val);
-  document.getElementById('modal-title').textContent='Valor R$'+val;
-  document.getElementById('modal-amount').textContent='R$'+val;
-  let info=`Responsável: <strong>${person}</strong>`;
-  if(p) info+=`<br>Pago por: <strong>${p==='Fabio'?'Fabio':p==='elisangela'?'Elisangela':'Ambos'}</strong>`;
-  document.getElementById('modal-info').innerHTML=info;
-  const btns=document.getElementById('modal-btns');
-  btns.innerHTML='';
-  if(!p){
-    if(inFabio||!inEli){
-      const b=document.createElement('button');
-      b.className='btn btn-blue';b.textContent='Fabio pagou';
-      b.onclick=()=>markPaid(val,'Fabio');btns.appendChild(b);
-    }
-    if(inEli||!inFabio){
-      const b=document.createElement('button');
-      b.className='btn btn-amber';b.textContent='Elisangela pagou';
-      b.onclick=()=>markPaid(val,'elisangela');btns.appendChild(b);
-    }
-    if(!inFabio&&!inEli){
-      const b=document.createElement('button');
-      b.className='btn btn-green';b.textContent='Pago (qualquer)';
-      b.onclick=()=>markPaid(val,'any');btns.appendChild(b);
+ 
+let currentVal = null;
+function openModal(val) {
+  currentVal = val;
+  const inFabio = fabioVals.has(val);
+  const inEli = eliVals.has(val);
+  const person = inFabio ? 'Fabio' : inEli ? 'Elisangela' : 'Qualquer um';
+  const p = paidBy(val);
+  document.getElementById('modal-title').textContent = 'Depósito — R$' + val;
+  document.getElementById('modal-amount').textContent = 'R$' + val;
+  let info = 'Responsável: <strong>' + person + '</strong>';
+  if (p) info += '<br>Pago por: <strong>' + (p === 'Fabio' ? 'Fabio' : p === 'Elisangela' ? 'Elisangela' : 'Qualquer um') + '</strong>';
+  document.getElementById('modal-info').innerHTML = info;
+  const btns = document.getElementById('modal-btns');
+  btns.innerHTML = '';
+  if (!p) {
+    if (inFabio) {
+      addBtn(btns, '💙 Fabio pagou', 'btn-blue', () => markPaid(val, 'Fabio'));
+      addBtn(btns, '🟠 Elisangela pagou (adiantou)', 'btn-amber', () => markPaid(val, 'Elisangela'));
+    } else if (inEli) {
+      addBtn(btns, '🟠 Elisangela pagou', 'btn-amber', () => markPaid(val, 'Elisangela'));
+      addBtn(btns, '💙 Fabio pagou (adiantou)', 'btn-blue', () => markPaid(val, 'Fabio'));
+    } else {
+      addBtn(btns, '✅ Marcar como pago', 'btn-green', () => markPaid(val, 'any'));
     }
   } else {
-    const b=document.createElement('button');
-    b.className='btn btn-red';b.textContent='Desfazer pagamento';
-    b.onclick=()=>unmarkPaid(val);btns.appendChild(b);
+    addBtn(btns, '↩ Desfazer pagamento', 'btn-red', () => unmarkPaid(val));
   }
-  const bc=document.createElement('button');
-  bc.className='btn';bc.textContent='Fechar';
-  bc.onclick=closeModal;btns.appendChild(bc);
-  document.getElementById('modal-bg').style.display='flex';
+  addBtn(btns, 'Fechar', 'btn-gray', closeModal);
+  document.getElementById('overlay').style.display = 'flex';
 }
-
-function closeModal(){document.getElementById('modal-bg').style.display='none';}
-
-async function markPaid(val,who){
-  paid[val]=who;
-  await saveData();
+ 
+function addBtn(container, text, cls, fn) {
+  const b = document.createElement('button');
+  b.className = 'btn ' + cls;
+  b.textContent = text;
+  b.onclick = fn;
+  container.appendChild(b);
+}
+ 
+function closeModal() {
+  document.getElementById('overlay').style.display = 'none';
+}
+ 
+function markPaid(val, who) {
+  paid[val] = who;
+  save();
   closeModal();
   render();
-  if(Object.keys(paid).length===200) celebrate();
+  showToast('R$' + val + ' marcado como pago!');
+  if (Object.keys(paid).length === 200) {
+    setTimeout(() => showToast('🎉 META ATINGIDA! Parabéns a vocês dois!'), 500);
+  }
 }
-
-async function unmarkPaid(val){
+ 
+function unmarkPaid(val) {
   delete paid[val];
-  await saveData();
+  save();
   closeModal();
   render();
+  showToast('R$' + val + ' desmarcado.');
 }
-
-function celebrate(){
-  const c=document.createElement('canvas');
-  c.className='confetti';
-  document.body.appendChild(c);
-  setTimeout(()=>c.remove(),3000);
+ 
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
 }
-
-function showTab(t){
-  document.getElementById('tab-grid').style.display=t==='grid'?'block':'none';
-  document.getElementById('tab-schedule').style.display=t==='schedule'?'block':'none';
-  document.querySelectorAll('.tab').forEach((el,i)=>{
-    el.classList.toggle('active',(i===0&&t==='grid')||(i===1&&t==='schedule'));
+ 
+function showTab(t) {
+  document.getElementById('tab-grid').style.display = t === 'grid' ? 'block' : 'none';
+  document.getElementById('tab-schedule').style.display = t === 'schedule' ? 'block' : 'none';
+  document.querySelectorAll('.tab').forEach((el, i) => {
+    el.classList.toggle('active', (i === 0 && t === 'grid') || (i === 1 && t === 'schedule'));
   });
 }
-
-document.getElementById('modal-bg').onclick=function(e){if(e.target===this)closeModal();};
-
-loadData();
+ 
+document.getElementById('overlay').onclick = function(e) {
+  if (e.target === this) closeModal();
+};
+ 
+render();
 </script>
+</body>
+</html>
