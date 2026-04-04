@@ -37,20 +37,24 @@
   .cell:hover{border-color:#888780;background:#f1efe8}
   .cell.paid-fabio{background:#E6F1FB;border-color:#85B7EB;color:#0C447C}
   .cell.paid-eli{background:#FAEEDA;border-color:#EF9F27;color:#633806}
-  .cell.paid-any{background:#EAF3DE;border-color:#97C459;color:#27500A}
   .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
   .legend-item{display:flex;align-items:center;gap:5px;font-size:12px;color:#5f5e5a}
   .legend-dot{width:13px;height:13px;border-radius:3px}
-  .schedule{background:#fff;border:0.5px solid #d3d1c7;border-radius:12px;overflow:hidden;margin-bottom:1rem;max-height:480px;overflow-y:auto}
-  .schedule-header{display:grid;grid-template-columns:1fr 1fr 80px 90px;padding:9px 14px;background:#f1efe8;font-size:12px;font-weight:600;color:#5f5e5a;position:sticky;top:0}
-  .schedule-row{display:grid;grid-template-columns:1fr 1fr 80px 90px;padding:9px 14px;border-top:0.5px solid #f1efe8;font-size:13px;align-items:center;cursor:pointer;transition:background 0.1s}
-  .schedule-row:hover{background:#f8f7f4}
+
+  /* Calendário */
+  .schedule{background:#fff;border:0.5px solid #d3d1c7;border-radius:12px;overflow:hidden;margin-bottom:1rem}
+  .schedule-header{display:grid;grid-template-columns:110px 1fr 1fr;padding:9px 14px;background:#f1efe8;font-size:12px;font-weight:600;color:#5f5e5a;position:sticky;top:0}
+  .schedule-body{max-height:480px;overflow-y:auto}
+  .schedule-row{display:grid;grid-template-columns:110px 1fr 1fr;padding:9px 14px;border-top:0.5px solid #f1efe8;font-size:13px;align-items:center}
   .schedule-row.today{background:#e1f5ee}
-  .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600}
-  .badge-fabio{background:#E6F1FB;color:#0C447C}
-  .badge-eli{background:#FAEEDA;color:#633806}
-  .badge-ok{background:#EAF3DE;color:#27500A}
-  .badge-pending{background:#f1efe8;color:#888780}
+  .schedule-row.past-pending{background:#fff8f0}
+  .values-list{display:flex;flex-wrap:wrap;gap:4px}
+  .val-chip{display:inline-block;padding:2px 7px;border-radius:99px;font-size:11px;font-weight:600}
+  .val-chip.fabio{background:#E6F1FB;color:#0C447C}
+  .val-chip.eli{background:#FAEEDA;color:#633806}
+  .no-deposit{font-size:12px;color:#b4b2a9;font-style:italic}
+
+  /* Modal */
   .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;z-index:100}
   .modal{background:#fff;border-radius:14px;border:0.5px solid #d3d1c7;padding:1.5rem;width:340px;max-width:92vw;box-shadow:0 8px 32px rgba(0,0,0,0.12)}
   .modal h3{font-size:17px;font-weight:600;margin-bottom:10px}
@@ -58,26 +62,26 @@
   .amount-big{font-size:30px;font-weight:700;color:#1D9E75;text-align:center;margin:10px 0 14px}
   .modal-btns{display:flex;flex-direction:column;gap:7px}
   .btn{padding:10px 16px;border-radius:8px;border:0.5px solid #b4b2a9;font-size:13px;font-weight:500;cursor:pointer;background:#fff;color:#1a1a18;font-family:inherit;transition:all 0.15s;width:100%}
-  .btn:hover{background:#f1efe8}
+  .btn:hover:not(:disabled){background:#f1efe8}
   .btn:disabled{opacity:0.5;cursor:not-allowed}
-  .btn-green{background:#EAF3DE;border-color:#97C459;color:#27500A}
-  .btn-green:hover{background:#C0DD97}
   .btn-blue{background:#E6F1FB;border-color:#85B7EB;color:#0C447C}
-  .btn-blue:hover{background:#B5D4F4}
+  .btn-blue:hover:not(:disabled){background:#B5D4F4}
   .btn-amber{background:#FAEEDA;border-color:#EF9F27;color:#633806}
-  .btn-amber:hover{background:#FAC775}
+  .btn-amber:hover:not(:disabled){background:#FAC775}
   .btn-red{background:#FCEBEB;border-color:#F09595;color:#501313}
-  .btn-red:hover{background:#F7C1C1}
+  .btn-red:hover:not(:disabled){background:#F7C1C1}
   .btn-gray{background:#f1efe8;border-color:#b4b2a9;color:#5f5e5a}
-  .btn-gray:hover{background:#d3d1c7}
+  .btn-gray:hover:not(:disabled){background:#d3d1c7}
+
   .toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:#2c2c2a;color:#fff;padding:10px 20px;border-radius:99px;font-size:13px;font-weight:500;opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:200;white-space:nowrap}
   .toast.show{opacity:1}
+
   @media(max-width:500px){
     .stats{grid-template-columns:1fr 1fr}
     .stat:last-child{grid-column:span 2}
     .grid{gap:3px}
     .cell{font-size:9px}
-    .schedule-header,.schedule-row{grid-template-columns:1fr 1fr 60px 70px;font-size:12px}
+    .schedule-header,.schedule-row{grid-template-columns:90px 1fr 1fr;font-size:12px}
   }
 </style>
 </head>
@@ -85,7 +89,7 @@
 <div class="app">
   <div class="header">
     <h1>🐷 Cofrinho R$20.000</h1>
-    <p>Deposite a cada 2 dias e pinte o valor — meta: 12 meses!</p>
+    <p>Escolha livremente qualquer valor na grade e registre o depósito!</p>
   </div>
 
   <div class="sync-bar connecting" id="sync-bar">
@@ -119,6 +123,7 @@
     <button class="tab" onclick="showTab('schedule')">Calendário</button>
   </div>
 
+  <!-- Grade -->
   <div id="tab-grid">
     <div class="grid-section">
       <div class="grid-title">Clique em um valor para registrar o depósito</div>
@@ -126,22 +131,25 @@
       <div class="legend">
         <div class="legend-item"><div class="legend-dot" style="background:#E6F1FB;border:0.5px solid #85B7EB"></div>Fabio</div>
         <div class="legend-item"><div class="legend-dot" style="background:#FAEEDA;border:0.5px solid #EF9F27"></div>Elisangela</div>
-        <div class="legend-item"><div class="legend-dot" style="background:#EAF3DE;border:0.5px solid #97C459"></div>Qualquer um</div>
         <div class="legend-item"><div class="legend-dot" style="background:#f1efe8;border:0.5px solid #d3d1c7"></div>Pendente</div>
       </div>
     </div>
   </div>
 
+  <!-- Calendário -->
   <div id="tab-schedule" style="display:none">
     <div class="schedule">
       <div class="schedule-header">
-        <span>Data</span><span>Responsável</span><span>Valor</span><span>Status</span>
+        <span>Data</span>
+        <span>Responsável</span>
+        <span>Valores pagos</span>
       </div>
-      <div id="schedule-list"></div>
+      <div class="schedule-body" id="schedule-list"></div>
     </div>
   </div>
 </div>
 
+<!-- Modal -->
 <div class="overlay" id="overlay">
   <div class="modal">
     <h3 id="modal-title">Depósito</h3>
@@ -153,12 +161,10 @@
 
 <div class="toast" id="toast"></div>
 
-<!-- Firebase SDK (compat — funciona diretamente no navegador sem bundler) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
 <script>
-// ── Firebase ─────────────────────────────────────────────────────
+// ── Firebase ──────────────────────────────────────────────────────
 firebase.initializeApp({
   apiKey: "AIzaSyAEvvsc-jpAjPlqy5rAhOj_kxOnMhGlbW4",
   authDomain: "cofrinho-37d6c.firebaseapp.com",
@@ -170,32 +176,32 @@ firebase.initializeApp({
 const db     = firebase.firestore();
 const docRef = db.collection('cofrinhos').doc('principal');
 
-// ── Calendário ───────────────────────────────────────────────────
-const GOAL        = 20100;
-const participants = ['Fabio', 'Elisangela'];
-const schedule    = [];
-const startDate   = new Date(2026, 3, 1); // 01/04/2026
+// ── Calendário: uma entrada a cada 2 dias, alternando responsável ─
+// Estrutura do calendário: cada entrada tem data e pessoa responsável.
+// O valor não é pré-determinado — é associado livremente via grade.
+const GOAL       = 20100;
+const PEOPLE     = ['Fabio', 'Elisangela'];
+const calEntries = []; // [{date, person, idx}]  idx = número do depósito (1-200)
+const startDate  = new Date(2026, 3, 1); // 01/04/2026
 
-for (let i = 0, v = 1; v <= 200; i++, v++) {
+for (let i = 0; i < 200; i++) {
   const d = new Date(startDate);
   d.setDate(startDate.getDate() + i * 2);
-  schedule.push({ date: d, person: participants[i % 2], value: v });
+  calEntries.push({ date: d, person: PEOPLE[i % 2], idx: i + 1 });
 }
 
-const fabioVals = new Set(schedule.filter(s => s.person === 'Fabio').map(s => s.value));
-const eliVals   = new Set(schedule.filter(s => s.person === 'Elisangela').map(s => s.value));
+// ── Estado: paid[valor] = { person, depositIdx, paidAt }
+// depositIdx é o número do depósito no calendário (1-200), atribuído na ordem de pagamento
+let paid = {}; // chave = valor (1-200)
 
-// ── Estado ───────────────────────────────────────────────────────
-let paid = {};
-
-// ── Status de sincronização ──────────────────────────────────────
+// ── Sync status ───────────────────────────────────────────────────
 function setSyncStatus(status, text) {
   const bar = document.getElementById('sync-bar');
   bar.className = 'sync-bar' + (status !== 'ok' ? ' ' + status : '');
   document.getElementById('sync-text').textContent = text;
 }
 
-// ── Listener em tempo real ───────────────────────────────────────
+// ── Listener Firestore ────────────────────────────────────────────
 docRef.onSnapshot(snap => {
   paid = snap.exists ? (snap.data().paid || {}) : {};
   setSyncStatus('ok', 'Sincronizado em tempo real ✓');
@@ -205,8 +211,7 @@ docRef.onSnapshot(snap => {
   console.error(err);
 });
 
-// ── Salvar no Firestore ──────────────────────────────────────────
-async function save() {
+async function saveDoc() {
   try {
     await docRef.set({ paid }, { merge: true });
   } catch (e) {
@@ -215,7 +220,32 @@ async function save() {
   }
 }
 
-// ── Render ───────────────────────────────────────────────────────
+// ── Helpers ───────────────────────────────────────────────────────
+function paidCount() { return Object.keys(paid).length; }
+
+function totalPaid() {
+  return Object.keys(paid).reduce((s, k) => s + parseInt(k), 0);
+}
+
+// Retorna o próximo depositIdx disponível para uma pessoa
+// (baseado em quantos depósitos ela já fez)
+function nextDepositIdx(person) {
+  const personEntries = calEntries.filter(e => e.person === person);
+  const usedIdxs = new Set(
+    Object.values(paid)
+      .filter(p => p.person === person)
+      .map(p => p.depositIdx)
+  );
+  const next = personEntries.find(e => !usedIdxs.has(e.idx));
+  return next ? next.idx : null;
+}
+
+// Retorna a data de calendário para um depositIdx
+function dateForIdx(idx) {
+  return calEntries[idx - 1]?.date || null;
+}
+
+// ── Render ────────────────────────────────────────────────────────
 function render() {
   renderGrid();
   renderStats();
@@ -223,8 +253,8 @@ function render() {
 }
 
 function renderStats() {
-  const total = Object.keys(paid).reduce((s, k) => s + parseInt(k), 0);
-  const count = Object.keys(paid).length;
+  const total = totalPaid();
+  const count = paidCount();
   const pct   = Math.min(100, (total / GOAL * 100)).toFixed(1);
   document.getElementById('stat-total').textContent     = 'R$' + total.toLocaleString('pt-BR');
   document.getElementById('stat-count').textContent     = count + ' / 200';
@@ -241,9 +271,9 @@ function renderGrid() {
     cell.className = 'cell';
     cell.textContent = v;
     const p = paid[v];
-    if      (p === 'Fabio')      cell.classList.add('paid-fabio');
-    else if (p === 'Elisangela') cell.classList.add('paid-eli');
-    else if (p === 'any')        cell.classList.add('paid-any');
+    if (p) {
+      cell.classList.add(p.person === 'Fabio' ? 'paid-fabio' : 'paid-eli');
+    }
     cell.onclick = () => openModal(v);
     g.appendChild(cell);
   }
@@ -257,51 +287,79 @@ function renderSchedule() {
   const list  = document.getElementById('schedule-list');
   list.innerHTML = '';
   const today = new Date(); today.setHours(0, 0, 0, 0);
-  schedule.forEach(s => {
+
+  // Agrupa valores pagos por depositIdx (= linha do calendário)
+  const byIdx = {}; // depositIdx -> [{val, person}]
+  Object.entries(paid).forEach(([val, info]) => {
+    const idx = info.depositIdx;
+    if (!byIdx[idx]) byIdx[idx] = [];
+    byIdx[idx].push({ val: parseInt(val), person: info.person });
+  });
+
+  calEntries.forEach(entry => {
     const row = document.createElement('div');
     row.className = 'schedule-row';
-    const sd = new Date(s.date); sd.setHours(0, 0, 0, 0);
+    const sd = new Date(entry.date); sd.setHours(0, 0, 0, 0);
     if (sd.getTime() === today.getTime()) row.classList.add('today');
-    const p          = paid[s.value];
-    const personBadge = s.person === 'Fabio' ? 'badge-fabio' : 'badge-eli';
-    const statusHtml  = p
-      ? '<span class="badge badge-ok">✓ Pago</span>'
-      : '<span class="badge badge-pending">Pendente</span>';
-    row.innerHTML = `<span style="font-size:12px">${fmtDate(s.date)}</span><span class="badge ${personBadge}">${s.person}</span><span style="font-weight:600">R$${s.value}</span>${statusHtml}`;
-    row.onclick = () => openModal(s.value);
+    const isPast = sd < today;
+
+    const personBadge = entry.person === 'Fabio'
+      ? '<span style="display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;background:#E6F1FB;color:#0C447C">Fabio</span>'
+      : '<span style="display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;background:#FAEEDA;color:#633806">Elisangela</span>';
+
+    const deposits = byIdx[entry.idx];
+    let valuesHtml = '';
+    if (deposits && deposits.length > 0) {
+      const chips = deposits
+        .sort((a, b) => a.val - b.val)
+        .map(d => {
+          const cls = d.person === 'Fabio' ? 'fabio' : 'eli';
+          return `<span class="val-chip ${cls}">R$${d.val}</span>`;
+        }).join('');
+      valuesHtml = `<div class="values-list">${chips}</div>`;
+    } else if (isPast) {
+      row.classList.add('past-pending');
+      valuesHtml = '<span class="no-deposit">Sem depósito</span>';
+    } else {
+      valuesHtml = '<span class="no-deposit">Aguardando</span>';
+    }
+
+    row.innerHTML = `<span style="font-size:12px">${fmtDate(entry.date)}</span>${personBadge}${valuesHtml}`;
     list.appendChild(row);
   });
 }
 
-// ── Modal ────────────────────────────────────────────────────────
+// ── Modal ─────────────────────────────────────────────────────────
 function openModal(val) {
-  const inFabio = fabioVals.has(val);
-  const person  = inFabio ? 'Fabio' : 'Elisangela';
-  const p       = paid[val];
+  const p = paid[val];
 
-  document.getElementById('modal-title').textContent  = 'Depósito — R$' + val;
+  document.getElementById('modal-title').textContent  = 'Valor R$' + val;
   document.getElementById('modal-amount').textContent = 'R$' + val;
-
-  let info = 'Responsável: <strong>' + person + '</strong>';
-  if (p) info += '<br>Pago por: <strong>' + (p === 'any' ? 'Qualquer um' : p) + '</strong>';
-  document.getElementById('modal-info').innerHTML = info;
 
   const btns = document.getElementById('modal-btns');
   btns.innerHTML = '';
 
   if (!p) {
-    if (inFabio) {
-      addBtn(btns, '💙 Fabio pagou',                    'btn-blue',  () => markPaid(val, 'Fabio'));
-      addBtn(btns, '🟠 Elisangela pagou (adiantou)',    'btn-amber', () => markPaid(val, 'Elisangela'));
-    } else {
-      addBtn(btns, '🟠 Elisangela pagou',               'btn-amber', () => markPaid(val, 'Elisangela'));
-      addBtn(btns, '💙 Fabio pagou (adiantou)',         'btn-blue',  () => markPaid(val, 'Fabio'));
-    }
+    // Mostra próxima data disponível para cada pessoa
+    const fabioIdx  = nextDepositIdx('Fabio');
+    const eliIdx    = nextDepositIdx('Elisangela');
+    const fabioDate = fabioIdx  ? fmtDate(dateForIdx(fabioIdx))  : '—';
+    const eliDate   = eliIdx   ? fmtDate(dateForIdx(eliIdx))    : '—';
+
+    document.getElementById('modal-info').innerHTML =
+      'Escolha quem está depositando este valor:<br>' +
+      '<small style="color:#888780">O depósito será registrado na próxima data disponível de cada um.</small>';
+
+    addBtn(btns, `💙 Fabio pagou  (${fabioDate})`,       'btn-blue',  () => markPaid(val, 'Fabio',      fabioIdx));
+    addBtn(btns, `🟠 Elisangela pagou  (${eliDate})`, 'btn-amber', () => markPaid(val, 'Elisangela', eliIdx));
   } else {
+    const dateStr = fmtDate(dateForIdx(p.depositIdx));
+    document.getElementById('modal-info').innerHTML =
+      `Pago por: <strong>${p.person}</strong><br>Data: <strong>${dateStr}</strong>`;
     addBtn(btns, '↩ Desfazer pagamento', 'btn-red', () => unmarkPaid(val));
   }
-  addBtn(btns, 'Fechar', 'btn-gray', closeModal);
 
+  addBtn(btns, 'Fechar', 'btn-gray', closeModal);
   document.getElementById('overlay').style.display = 'flex';
 }
 
@@ -321,26 +379,25 @@ function disableModalBtns() {
   document.querySelectorAll('#modal-btns .btn').forEach(b => b.disabled = true);
 }
 
-async function markPaid(val, who) {
+async function markPaid(val, person, depositIdx) {
+  if (!depositIdx) { showToast('Sem datas disponíveis para ' + person); return; }
   disableModalBtns();
-  paid[val] = who;
-  await save();
+  paid[val] = { person, depositIdx };
+  await saveDoc();
   closeModal();
-  showToast('R$' + val + ' marcado como pago! 💰');
-  if (Object.keys(paid).length === 200) {
-    setTimeout(() => showToast('🎉 META ATINGIDA! Parabéns Fabio e Elisangela!'), 900);
-  }
+  showToast('R$' + val + ' registrado por ' + person + '! 💰');
+  if (paidCount() === 200) setTimeout(() => showToast('🎉 META ATINGIDA! Parabéns Fabio e Elisangela!'), 900);
 }
 
 async function unmarkPaid(val) {
   disableModalBtns();
   delete paid[val];
-  await save();
+  await saveDoc();
   closeModal();
   showToast('R$' + val + ' desmarcado.');
 }
 
-// ── Utilitários ──────────────────────────────────────────────────
+// ── Utilitários ───────────────────────────────────────────────────
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -356,7 +413,9 @@ function showTab(t) {
   });
 }
 
-document.getElementById('overlay').onclick = e => { if (e.target === document.getElementById('overlay')) closeModal(); };
+document.getElementById('overlay').onclick = e => {
+  if (e.target === document.getElementById('overlay')) closeModal();
+};
 </script>
 </body>
 </html>
